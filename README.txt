@@ -28,7 +28,7 @@ Blue    0x0A
 Black   0x0B
 
 2. Control all three light modules with the Arduino independently via I2C interface using the three addresses defined above.
-Use the sketch ThreeLights to test this.
+Use the sketch ThreeLights to test this.  We establish connectivity by making a sort of "network" between the devices, connecting each one up to Analog In 4 and 5.  See the accompanying Fritzing diagram for "schematics", and I do use this term loosely!
 
 3. Use CmdMessenger arduino library to create a proper command-based firmware with callbacks to create a serial command interface to allow control of all three lights.
 
