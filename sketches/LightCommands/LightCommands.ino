@@ -269,7 +269,13 @@ RETURNS: True - to indicate msg was received
   int g = cmdMessenger.readIntArg();
   int b = cmdMessenger.readIntArg();
   blink_id_fade_rgb(id, r, g, b);
-  cmdMessenger.sendCmd(kACK, true);  
+  byte rgb[3];
+  blink_id_get_rgb(id, &rgb[0]);
+  cmdMessenger.sendCmdStart(kACK);
+  cmdMessenger.sendCmdArg(rgb[0]);
+  cmdMessenger.sendCmdArg(rgb[1]);
+  cmdMessenger.sendCmdArg(rgb[2]);
+  cmdMessenger.sendCmdEnd();  
 }
 void all_set_rgb(){
  /**
@@ -294,7 +300,13 @@ RETURNS: True - to indicate msg was received
   int g = cmdMessenger.readIntArg();
   int b = cmdMessenger.readIntArg();
   blink_id_set_rgb(id, r, g, b);
-  cmdMessenger.sendCmd(kACK, true);
+  byte rgb[3];
+  blink_id_get_rgb(id, &rgb[0]);
+  cmdMessenger.sendCmdStart(kACK);
+  cmdMessenger.sendCmdArg(rgb[0]);
+  cmdMessenger.sendCmdArg(rgb[1]);
+  cmdMessenger.sendCmdArg(rgb[2]);
+  cmdMessenger.sendCmdEnd();
 }
 void all_fade_random_rgb(){
 /**
@@ -319,7 +331,13 @@ RETURNS: True - to indicate msg was received
   int g = cmdMessenger.readIntArg();
   int b = cmdMessenger.readIntArg();
   blink_id_fade_random(id, r, g, b);
-  cmdMessenger.sendCmd(kACK, true);
+  byte rgb[3];
+  blink_id_get_rgb(id, &rgb[0]);
+  cmdMessenger.sendCmdStart(kACK);
+  cmdMessenger.sendCmdArg(rgb[0]);
+  cmdMessenger.sendCmdArg(rgb[1]);
+  cmdMessenger.sendCmdArg(rgb[2]);
+  cmdMessenger.sendCmdEnd();
   
 }
 void id_get_rgb(){

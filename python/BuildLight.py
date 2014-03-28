@@ -91,57 +91,125 @@ class BuildLight:
             logger.error(respStr)
 
     def arduinoReady(self):
+        logger.info(STRINGS['READY'] + '?')
         result = self.sendCommand(COMMANDS['ARDUINO_READY'])
         if(result[0] == STRINGS['READY']):
             logger.info(STRINGS['ONLINE'])
         else:
             logger.info(STRINGS['OFFLINE'])
-        return result;
+        return self.parse_result(result)
 
     def all_off(self):
+        logger.info(self.all_off.__name__)
         result = self.sendCommand(COMMANDS['all_off'])
         logger.info(result)
-        return result
+        return self.parse_result(result)
 
     def id_off(self, lightId):
+        logger.info(self.id_off.__name__)
         result = self.sendCommand(COMMANDS['id_off'], lightId)
         logger.info(result)
-        return result;
+        return self.parse_result(result)
 
-    def all_fade_speed(self):
-        pass
-    def id_fade_speed(self):
-        pass
-    def all_time_adj(self):
-        pass
-    def id_time_adj(self):
-        pass
-    def all_fade_rgb(self, r, g, b):
-        result = self.sendCommand(COMMANDS['all_fade_rgb'],r,g,b)
+    def all_fade_speed(self, fadeSpeed):
+        logger.info(self.all_fade_speed.__name__)
+        result = self.sendCommand(COMMANDS['all_fade_speed'],fadeSpeed)
         logger.info(result)
-        return result
+        return self.parse_result(result)
 
-    def id_fade_rgb(self, lightId, r, g, b):
-        result = self.sendCommand(COMMANDS['id_fade_rgb'], lightId, r, g, b)
+    def id_fade_speed(self, lightId, fadeSpeed):
+        logger.info(self.id_fade_speed.__name__)
+        result = self.sendCommand(COMMANDS['id_fade_speed'],lightId, fadeSpeed)
         logger.info(result)
-        return result
+        return self.parse_result(result)
 
-    def all_set_rgb(self):
-        pass
-    def id_set_rgb(self):
-        pass
-    def all_fade_random_rgb(self):
-        pass
-    def id_fade_random_rgb(self):
-        pass
-    def id_get_rgb(self):
-        pass
-    def all_play_script(self):
-        pass
-    def id_play_script(self):
-        pass
+    def all_time_adj(self, timeAdj):
+        logger.info(self.all_time_adj.__name__)
+        result = self.sendCommand(COMMANDS['all_time_adj'], timeAdj)
+        logger.info(result)
+        return self.parse_result(result)
+        
+    def id_time_adj(self, lightId, timeAdj):
+        logger.info(self.id_time_adj.__name__)
+        result = self.sendCommand(COMMANDS['id_time_adj'], lightId, timeAdj)
+        logger.info(result)
+        return self.parse_result(result)
+
+    def all_fade_rgb(self, rgb):
+        logger.info(self.all_fade_rgb.__name__)
+        result = self.sendCommand(COMMANDS['all_fade_rgb'],rgb[0],rgb[1],rgb[2])
+        logger.info(result)
+        return self.parse_result(result)
+
+    def id_fade_rgb(self, lightId, rgb):
+        logger.info(self.id_fade_rgb.__name__)
+        result = self.sendCommand(COMMANDS['id_fade_rgb'], lightId, rgb[0], rgb[1], rgb[2])
+        logger.info(result)
+        return self.parse_result(result)
+
+    def all_set_rgb(self, rgb):
+        logger.info(self.all_set_rgb.__name__)
+        result = self.sendCommand(COMMANDS['all_set_rgb'], rgb[0], rgb[1], rgb[2])
+        logger.info(result)
+        return self.parse_result(result)
+
+    def id_set_rgb(self, lightId, rgb):
+        logger.info(self.id_set_rgb.__name__)
+        result = self.sendCommand(COMMANDS['id_set_rgb'], lightId, rgb[0], rgb[1], rgb[2])
+        logger.info(result)
+        return self.parse_result(result)
+
+    def all_fade_random_rgb(self, rgbRanges,):
+        logger.info(self.all_fade_random_rgb.__name__)
+        result = self.sendCommand(COMMANDS['all_fade_random_rgb'], rgbRanges[0], rgbRanges[1], rgbRanges[2])
+        logger.info(result)
+        return self.parse_result(result)
+
+    def id_fade_random_rgb(self, lightId, rgbRanges):
+        logger.info(self.id_fade_random_rgb.__name__)
+        result = self.sendCommand(COMMANDS['id_fade_rgb'], rgbRanges[0], rgbRanges[1], rgbRanges[2])
+        logger.info(result)
+        return self.parse_result(result)
+
+    def id_get_rgb(self, lightId):
+        logger.info(self.id_get_rgb.__name__)
+        result = self.sendCommand(COMMANDS['id_get_rgb'], lightId)
+        logger.info(result)
+        return self.parse_result(result)
+
+    def all_play_script(self, scriptId, reps=0, pos=0):
+        logger.info(self.all_play_script.__name__)
+        result = self.sendCommand(COMMANDS['all_play_script'], scriptId, reps, pos)
+        logger.info(result)
+        return self.parse_result(result)
+
+    def id_play_script(self, lightId, scriptId, reps=0, pos=0):
+        logger.info(self.id_play_script.__name__)
+        result = self.sendCommand(COMMANDS['id_play_script'], lightId, scriptId, reps, pos)
+        logger.info(result)
+        return self.parse_result(result)
+
     def all_stop_script(self):
-        pass
-    def id_stop_script(self):
-        pass
+        logger.info(self.all_stop_script.__name__)
+        result = self.sendCommand(COMMANDS['all_stop_script'])
+        logger.info(result)
+        return self.parse_result(result)
+
+    def id_stop_script(self, lightId):
+        logger.info(self.id_stop_script.__name__)
+        result = self.sendCommand(COMMANDS['id_stop_script'], lightId)
+        logger.info(result)
+        return self.parse_result(result)
+
+    def parse_result(self, result):
+        if len(result) == 1 and result[0] == str(1):
+            return True
+        if len(result) == 3:
+            vals = list()
+            for i in result:
+                vals.append(int(i))
+
+            return tuple(vals)
+        else:
+            return result
 
