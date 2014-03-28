@@ -199,6 +199,11 @@ void all_fade_speed(){
 ID: 6
 ARGS: int fadeSpeed - the fade speed to set
 RETURNS: True - to indicate msg was received
+
+This command sets the rate at which color fading happens. It takes one argument that is the 
+fade speed from 1-255. The slowest fading occurs when the fade speed is 1. To change 
+colors instantly, set the fade speed to 255. A value of 0 is invalid and is reserved for a future 
+“Smart Fade” feature. The default value is 15.
 */
   int fadeSpeed = cmdMessenger.readIntArg();
   BlinkM_setFadeSpeed(blink_addr_all, fadeSpeed);
@@ -220,6 +225,11 @@ void all_time_adj(){
 ID: 8
 ARGS: int timeAdj - the timeAdj to set
 RETURNS: True - to indicate msg was received
+
+This command adjusts the playback speed of a light script. It takes one byte as an argument, 
+a signed number between -128 and 127. The argument is treated as an additive adjustment to 
+all durations of the script being played.
+A value of 0 resets the playback speed to the default.
 */
   int timeAdj = cmdMessenger.readIntArg();
   BlinkM_setTimeAdj(blink_addr_all, timeAdj);
@@ -262,30 +272,124 @@ RETURNS: True - to indicate msg was received
   cmdMessenger.sendCmd(kACK, true);  
 }
 void all_set_rgb(){
+ /**
+ID: 12
+ARGS: int id - target device, int r - red component, int g - green component, int b - blue component
+RETURNS: True - to indicate msg was received
+*/
+  int r = cmdMessenger.readIntArg();
+  int g = cmdMessenger.readIntArg();
+  int b = cmdMessenger.readIntArg();
+  BlinkM_setRGB(blink_addr_all,r,g,b);
   cmdMessenger.sendCmd(kACK, true);  
 }
 void id_set_rgb(){
-  cmdMessenger.sendCmd(kACK, true);  
+/**
+ID: 13
+ARGS: int id - target device, int r - red component, int g - green component, int b - blue component
+RETURNS: True - to indicate msg was received
+*/
+  int id = cmdMessenger.readIntArg();
+  int r = cmdMessenger.readIntArg();
+  int g = cmdMessenger.readIntArg();
+  int b = cmdMessenger.readIntArg();
+  blink_id_set_rgb(id, r, g, b);
+  cmdMessenger.sendCmd(kACK, true);
 }
 void all_fade_random_rgb(){
-   cmdMessenger.sendCmd(kACK, true); 
-}
-void id_fade_random_rgb(){
-cmdMessenger.sendCmd(kACK, true);   
-}
-void id_get_rgb(){
+/**
+ID: 14
+ARGS: int r - red range, int g - green range, int b - blue range
+RETURNS: True - to indicate msg was received
+*/
+  int r = cmdMessenger.readIntArg();
+  int g = cmdMessenger.readIntArg();
+  int b = cmdMessenger.readIntArg();
+  BlinkM_fadeToRandomRGB(blink_addr_all, r,g,b);
   cmdMessenger.sendCmd(kACK, true); 
 }
+void id_fade_random_rgb(){
+/**
+ID: 15
+ARGS: int id - target device, int r - red range, int g - green range, int b - blue range
+RETURNS: True - to indicate msg was received
+*/
+  int id = cmdMessenger.readIntArg();
+  int r = cmdMessenger.readIntArg();
+  int g = cmdMessenger.readIntArg();
+  int b = cmdMessenger.readIntArg();
+  blink_id_fade_random(id, r, g, b);
+  cmdMessenger.sendCmd(kACK, true);
+  
+}
+void id_get_rgb(){
+/**
+ID: 16
+ARGS: int id - target device
+RETURNS: int r, int g, int b - to give the rgb values at the selected address
+*/
+  int id = cmdMessenger.readIntArg();
+  byte rgb[3];
+  blink_id_get_rgb(id, &rgb[0]);
+  cmdMessenger.sendCmdStart(kACK);
+  cmdMessenger.sendCmdArg(rgb[0]);
+  cmdMessenger.sendCmdArg(rgb[1]);
+  cmdMessenger.sendCmdArg(rgb[2]);
+  cmdMessenger.sendCmdEnd();
+}
+
 void all_play_script(){
+/**
+ID: 17
+ARGS: int script id, int reps -number of repetitions, byte pos - script line position to start from
+RETURNS: true to indicate that the message was received
+
+This command will play the speciﬁed light script immediately, stopping any currently playing 
+script. The command takes two bytes as arguments. The ﬁrst byte is the script id of the script 
+to play. A list of the available scripts is below. The second argument is the number of repeats 
+to play the script. A repeats value of 0 means play the script forever. The last argument is the 
+script line number to start playing from. A value of 0 means play the script from the start.
+To adjust the playback speed of a script that’s running, adjust the fade speed (“Set Fade 
+Speed”, ‘f’) and time adjust (“Set Time Adjust”, ‘t’) to taste. Altering these values can 
+greatly alter the lighting effect for the built-in light scripts.
+
+*/
+  int scriptId = cmdMessenger.readIntArg();
+  int reps = cmdMessenger.readIntArg();
+  int pos = cmdMessenger.readIntArg();
+  BlinkM_playScript(blink_addr_all, scriptId, reps, pos);
   cmdMessenger.sendCmd(kACK, true); 
 }
 void id_play_script(){
+/**
+ID: 18
+ARGS: int id - target device, int scriptId, int reps, int pos
+RETURNS: true to indicate that the message was received
+*/
+  int id = cmdMessenger.readIntArg();
+  int scriptId = cmdMessenger.readIntArg();
+  int reps = cmdMessenger.readIntArg();
+  int pos = cmdMessenger.readIntArg();
+  blink_id_play_script(id, scriptId, reps, pos);
   cmdMessenger.sendCmd(kACK, true); 
 }
 void all_stop_script(){
+/**
+ID: 19
+ARGS: none
+RETURNS: true to indicate the message was received
+*/
+  BlinkM_stopScript(blink_addr_all);
   cmdMessenger.sendCmd(kACK, true); 
 }
 void id_stop_script(){
+/**
+ID: 20
+ARGS: int id - target device
+RETURNS: true to indicate the message was received
+*/
+  int id = cmdMessenger.readIntArg();
+  blink_id_stop_script(id);
   cmdMessenger.sendCmd(kACK, true); 
 }
 // ------------------ C U S T O M  C A L L B A C K  I M P L E M E N T A T I O N S ------------------
@@ -307,6 +411,31 @@ void blink_id_timeAdj(int id, int timeAdj){
 void blink_id_fade_rgb(int id, int r, int g, int b){
   byte addr =  blinkAddrForId(id);
   BlinkM_fadeToRGB(addr,r,g,b);
+}
+
+void blink_id_set_rgb(int id, int r, int g, int b){
+  byte addr =  blinkAddrForId(id);
+  BlinkM_setRGB(addr,r,g,b);
+}
+
+void blink_id_fade_random(int id, int rr, int rg, int rb){
+  byte addr =  blinkAddrForId(id);
+  BlinkM_fadeToRandomRGB(addr, rr, rg, rb);
+}
+
+void blink_id_get_rgb(int id, byte *rgb){
+  byte addr =  blinkAddrForId(id);
+  BlinkM_getRGBColor(addr, &rgb[0], &rgb[1], &rgb[2]);
+}
+
+void blink_id_play_script(int id, int scriptId, int reps, int pos){
+  byte addr =  blinkAddrForId(id);
+  BlinkM_playScript(addr, scriptId, reps, pos);
+}
+
+void blink_id_stop_script(int id){
+  byte addr = blinkAddrForId(id);
+  BlinkM_stopScript(addr); 
 }
 
 // ------------------ E N D  C A L L B A C K  M E T H O D S ------------------
