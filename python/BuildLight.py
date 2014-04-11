@@ -17,8 +17,6 @@ ch.setFormatter(formatter)
 logger.addHandler(fh)
 logger.addHandler(ch)
 
-
-USB_SERIAL = '/dev/tty.usbmodem1411'
 USB_BAUD = 115200
 
 USB_TIMEOUT = 5
@@ -62,8 +60,9 @@ LIGHT_2 = 1
 LIGHT_3 = 2
 
 class BuildLight:
-    def __init__(self):
-        self.ser = serial.Serial(USB_SERIAL, USB_BAUD, timeout=USB_TIMEOUT)
+    def __init__(self, serialPort):
+        # /dev/tty.usbmodem1411
+        self.ser = serial.Serial(serialPort, USB_BAUD, timeout=USB_TIMEOUT)
         self.arduinoReady()
         
     def sendCommand(self, *args):
