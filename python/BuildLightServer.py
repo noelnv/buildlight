@@ -1,14 +1,16 @@
-from flask import Flask
-from serialDetect import BuildLightUSB
+class BuildLightServer:
+    # BuildLightUSB and Flask
+    def __init__(self, buildLight, flask):
+        self.b = buildLight
+        self.flask = flask
 
-app = Flask(__name__)
+    # Two part post method
+    def updateProject(self, target, update):
+        if (self.b != None):
+            self.b.update(target,update)
+        return "Project " + target + " Updated to " + update
 
-b = BuildLightUSB()
-
-@app.route("/<string:target>/<string:update>", methods =['POST'])
-def hello(target, update):
-    b.update(target,update)
-    return "Project " + target + " Updated to " + update
-
-if __name__ == "__main__":
-    app.run()
+    # Setup the flask app with proper callbacks and host
+    def go(self):
+        self.flask.add_url_rule("/<string:target>/<string:update>",'updateProject',self.updateProject, methods=['POST'])
+        self.flask.run()

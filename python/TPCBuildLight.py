@@ -20,9 +20,11 @@ STATUS = {
 }
 
 class BuildLightUSB:
-    def __init__(self):
+
+    def setup(self):
         serial = modelCheck()
         self.b = BuildLight(serial)
+
     def update(self, project, status):
         projectID = PROJECT.get(project)
         if (projectID == None):
@@ -35,14 +37,14 @@ class BuildLightUSB:
             return
         self.b.id_set_rgb(projectID, statusRBG)
 
-def modelCheck():
-    devList = os.listdir("/dev")
+    def modelCheck():
+        devList = os.listdir("/dev")
 
-    aTarget = None
-    for aItem in devList:
-        if (aItem.find("tty.usbmodem") != -1):
-            aTarget = aItem
-            break
-    if (aTarget != None):
-        aTarget = "/dev/" + aTarget
-    return aTarget;
+        aTarget = None
+        for aItem in devList:
+            if (aItem.find("tty.usbmodem") != -1):
+                aTarget = aItem
+                break
+        if (aTarget != None):
+            aTarget = "/dev/" + aTarget
+        return aTarget;
